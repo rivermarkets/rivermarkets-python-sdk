@@ -264,6 +264,7 @@ class ComplexOrdersClient:
         *,
         subaccount_id: str,
         river_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        exchange: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CancelComplexOrderResponse:
         """
@@ -278,6 +279,9 @@ class ComplexOrdersClient:
 
         river_ids : typing.Optional[typing.Sequence[int]]
             If set, only cancel cancellable complex orders for these instruments. Must be either omitted/null or a non-empty list.
+
+        exchange : typing.Optional[str]
+            If set, only cancel cancellable complex orders on this exchange's markets. Generic parents with no instrument of their own are not covered. Cannot be combined with river_ids.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -302,6 +306,7 @@ class ComplexOrdersClient:
             json={
                 "subaccount_id": subaccount_id,
                 "river_ids": river_ids,
+                "exchange": exchange,
             },
             request_options=request_options,
             omit=OMIT,
@@ -781,6 +786,7 @@ class AsyncComplexOrdersClient:
         *,
         subaccount_id: str,
         river_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        exchange: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CancelComplexOrderResponse:
         """
@@ -795,6 +801,9 @@ class AsyncComplexOrdersClient:
 
         river_ids : typing.Optional[typing.Sequence[int]]
             If set, only cancel cancellable complex orders for these instruments. Must be either omitted/null or a non-empty list.
+
+        exchange : typing.Optional[str]
+            If set, only cancel cancellable complex orders on this exchange's markets. Generic parents with no instrument of their own are not covered. Cannot be combined with river_ids.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -827,6 +836,7 @@ class AsyncComplexOrdersClient:
             json={
                 "subaccount_id": subaccount_id,
                 "river_ids": river_ids,
+                "exchange": exchange,
             },
             request_options=request_options,
             omit=OMIT,

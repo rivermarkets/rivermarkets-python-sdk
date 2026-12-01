@@ -2889,7 +2889,7 @@
           "orders"
         ],
         "summary": "Cancel All Orders",
-        "description": "Cancel all open orders for a subaccount.\n\nIf `river_ids` is set, only orders on those instruments are cancelled.\nIf `generic_ids` is set, every open generic-asset parent order on those\nassets is cancelled whole. Both filters are either omitted/null or\nnon-empty, and compose as an OR. Omitting both cancels every open order\non the subaccount.\nCancellation is processed asynchronously by the order consumer.",
+        "description": "Cancel all open orders for a subaccount.\n\nIf `river_ids` is set, only orders on those instruments are cancelled.\nIf `generic_ids` is set, every open generic-asset parent order on those\nassets is cancelled whole. Both filters are either omitted/null or\nnon-empty, and compose as an OR. If `exchange` is set (exclusive with the\nid lists), orders on that exchange's markets are cancelled, including\ngeneric parents with an open child there (cancelled whole). Omitting all\nfilters cancels every open order on the subaccount.\nCancellation is processed asynchronously by the order consumer.",
         "operationId": "cancel_all_orders_v1_orders_cancel_all_post",
         "requestBody": {
           "content": {
@@ -4760,6 +4760,18 @@
             ],
             "title": "River Ids",
             "description": "If set, only cancel cancellable complex orders for these instruments. Must be either omitted/null or a non-empty list."
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange",
+            "description": "If set, only cancel cancellable complex orders on this exchange's markets. Generic parents with no instrument of their own are not covered. Cannot be combined with river_ids."
           }
         },
         "type": "object",
@@ -4806,6 +4818,18 @@
             ],
             "title": "Generic Ids",
             "description": "If set, also cancel all open orders on these generic assets. Must be either omitted/null or a non-empty list."
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange",
+            "description": "If set, cancel all open orders on this exchange's markets, including generic parents with an open child there (cancelled whole). Cannot be combined with river_ids or generic_ids."
           }
         },
         "type": "object",
@@ -7900,7 +7924,7 @@
               }
             ],
             "title": "Client Order Id",
-            "description": "Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-]. Editing the order replaces it with a River-generated id."
+            "description": "Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-], and a UUID on Novig orders (422 otherwise). Editing the order replaces it with a River-generated id."
           }
         },
         "type": "object",
