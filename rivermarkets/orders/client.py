@@ -283,7 +283,7 @@ class OrdersClient:
             Generic asset orders only: your own split of the quantity across exchanges in percent, e.g. {'KALSHI': 60, 'POLYMARKET': 40}. Each share rests without redistribution on the exchange's member market takers hit most, rounded down to its qty tick and dropped if under its minimum order size. Whatever the shares do not take, including quantity lost to rounding, the smart split places and redistributes across `exchanges`. Editing the order re-applies the same percentages. Omit for the smart split.
 
         client_order_id : typing.Optional[str]
-            Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-]. Editing the order replaces it with a River-generated id.
+            Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-], and a UUID on Novig orders (422 otherwise). Editing the order replaces it with a River-generated id.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -777,6 +777,7 @@ class OrdersClient:
         subaccount_id: str,
         river_ids: typing.Optional[typing.Sequence[int]] = OMIT,
         generic_ids: typing.Optional[typing.Sequence[str]] = OMIT,
+        exchange: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CancelOrderResponse:
         """
@@ -785,8 +786,10 @@ class OrdersClient:
         If `river_ids` is set, only orders on those instruments are cancelled.
         If `generic_ids` is set, every open generic-asset parent order on those
         assets is cancelled whole. Both filters are either omitted/null or
-        non-empty, and compose as an OR. Omitting both cancels every open order
-        on the subaccount.
+        non-empty, and compose as an OR. If `exchange` is set (exclusive with the
+        id lists), orders on that exchange's markets are cancelled, including
+        generic parents with an open child there (cancelled whole). Omitting all
+        filters cancels every open order on the subaccount.
         Cancellation is processed asynchronously by the order consumer.
 
         Parameters
@@ -798,6 +801,9 @@ class OrdersClient:
 
         generic_ids : typing.Optional[typing.Sequence[str]]
             If set, also cancel all open orders on these generic assets. Must be either omitted/null or a non-empty list.
+
+        exchange : typing.Optional[str]
+            If set, cancel all open orders on this exchange's markets, including generic parents with an open child there (cancelled whole). Cannot be combined with river_ids or generic_ids.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -823,6 +829,7 @@ class OrdersClient:
                 "subaccount_id": subaccount_id,
                 "river_ids": river_ids,
                 "generic_ids": generic_ids,
+                "exchange": exchange,
             },
             request_options=request_options,
             omit=OMIT,
@@ -1114,7 +1121,7 @@ class AsyncOrdersClient:
             Generic asset orders only: your own split of the quantity across exchanges in percent, e.g. {'KALSHI': 60, 'POLYMARKET': 40}. Each share rests without redistribution on the exchange's member market takers hit most, rounded down to its qty tick and dropped if under its minimum order size. Whatever the shares do not take, including quantity lost to rounding, the smart split places and redistributes across `exchanges`. Editing the order re-applies the same percentages. Omit for the smart split.
 
         client_order_id : typing.Optional[str]
-            Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-]. Editing the order replaces it with a River-generated id.
+            Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-], and a UUID on Novig orders (422 otherwise). Editing the order replaces it with a River-generated id.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1664,6 +1671,7 @@ class AsyncOrdersClient:
         subaccount_id: str,
         river_ids: typing.Optional[typing.Sequence[int]] = OMIT,
         generic_ids: typing.Optional[typing.Sequence[str]] = OMIT,
+        exchange: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CancelOrderResponse:
         """
@@ -1672,8 +1680,10 @@ class AsyncOrdersClient:
         If `river_ids` is set, only orders on those instruments are cancelled.
         If `generic_ids` is set, every open generic-asset parent order on those
         assets is cancelled whole. Both filters are either omitted/null or
-        non-empty, and compose as an OR. Omitting both cancels every open order
-        on the subaccount.
+        non-empty, and compose as an OR. If `exchange` is set (exclusive with the
+        id lists), orders on that exchange's markets are cancelled, including
+        generic parents with an open child there (cancelled whole). Omitting all
+        filters cancels every open order on the subaccount.
         Cancellation is processed asynchronously by the order consumer.
 
         Parameters
@@ -1685,6 +1695,9 @@ class AsyncOrdersClient:
 
         generic_ids : typing.Optional[typing.Sequence[str]]
             If set, also cancel all open orders on these generic assets. Must be either omitted/null or a non-empty list.
+
+        exchange : typing.Optional[str]
+            If set, cancel all open orders on this exchange's markets, including generic parents with an open child there (cancelled whole). Cannot be combined with river_ids or generic_ids.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1718,6 +1731,7 @@ class AsyncOrdersClient:
                 "subaccount_id": subaccount_id,
                 "river_ids": river_ids,
                 "generic_ids": generic_ids,
+                "exchange": exchange,
             },
             request_options=request_options,
             omit=OMIT,

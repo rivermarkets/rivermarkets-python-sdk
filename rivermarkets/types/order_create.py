@@ -90,7 +90,7 @@ class OrderCreate(UniversalBaseModel):
 
     client_order_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-]. Editing the order replaces it with a River-generated id.
+    Optional client-chosen order id, forwarded to the exchange where supported. LIMIT orders on a river_id only. Must be unique per subaccount (409 on reuse); 1-36 characters from [A-Za-z0-9_-], and a UUID on Novig orders (422 otherwise). Editing the order replaces it with a River-generated id.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(
