@@ -86,6 +86,7 @@ from .price_response_type import PriceResponseType
 from .quote_list_response import QuoteListResponse
 from .quote_response import QuoteResponse
 from .rate_limit_response import RateLimitResponse
+from .rebate_params import RebateParams
 from .resolve_combos_response import ResolveCombosResponse
 from .resolve_combos_result import ResolveCombosResult
 from .rfq_leg import RfqLeg
@@ -209,6 +210,7 @@ __all__ = [
     "QuoteListResponse",
     "QuoteResponse",
     "RateLimitResponse",
+    "RebateParams",
     "ResolveCombosResponse",
     "ResolveCombosResult",
     "RfqLeg",

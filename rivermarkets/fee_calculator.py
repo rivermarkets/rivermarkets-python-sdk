@@ -43,12 +43,17 @@ def compute_fee_from_schedule(
         raise UnsupportedFeeScheduleError(f"Unsupported fee model: {schedule.model}")
 
     rule = schedule.maker if is_maker else schedule.taker
+    rebate_pct = (
+        schedule.rebate.maker_rebate_pct if is_maker else schedule.rebate.taker_rebate_pct
+    )
+    # The exchange's rebate comes off the rounded fee, matching riverlib.
+    rebate_factor = 1 - float(rebate_pct or "0")
 
     # Operation order and float conversion intentionally match riverlib.
     raw_fee = qty * float(rule.coefficient) * price * (1 - price)
 
     if rule.rounding == "none":
-        return raw_fee
+        return raw_fee * rebate_factor
     if rule.rounding == "ceil_cent":
         precision = rule.pre_ceiling_cent_decimals
         if precision is None:
@@ -56,11 +61,17 @@ def compute_fee_from_schedule(
                 "ceil_cent requires pre_ceiling_cent_decimals"
             )
         stabilized_cents = round(raw_fee * 100, precision)
-        return math.ceil(stabilized_cents) / 100
+        return math.ceil(stabilized_cents) / 100 * rebate_factor
     if rule.rounding == "half_even_cent":
-        return float(Decimal(repr(raw_fee)).quantize(_CENT, rounding=ROUND_HALF_EVEN))
+        return (
+            float(Decimal(repr(raw_fee)).quantize(_CENT, rounding=ROUND_HALF_EVEN))
+            * rebate_factor
+        )
     if rule.rounding == "half_up_millicent":
-        return float(Decimal(repr(raw_fee)).quantize(_MILLICENT, rounding=ROUND_HALF_UP))
+        return (
+            float(Decimal(repr(raw_fee)).quantize(_MILLICENT, rounding=ROUND_HALF_UP))
+            * rebate_factor
+        )
     raise UnsupportedFeeScheduleError(f"Unsupported fee rounding: {rule.rounding}")
 
 

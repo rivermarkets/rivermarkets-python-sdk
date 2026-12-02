@@ -26,6 +26,7 @@ class FeesClient:
         qty: float,
         price: float,
         is_maker: typing.Optional[bool] = None,
+        subaccount_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FeeEstimateResponse:
         """
@@ -39,6 +40,7 @@ class FeesClient:
                 "qty": qty,
                 "price": price,
                 "is_maker": is_maker,
+                "subaccount_id": subaccount_id,
             },
             request_options=request_options,
         )
@@ -70,6 +72,7 @@ class FeesClient:
         self,
         *,
         river_ids: typing.Sequence[int],
+        subaccount_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FeeScheduleLookupResponse:
         """
@@ -83,6 +86,7 @@ class FeesClient:
             method="POST",
             json={
                 "river_ids": river_ids,
+                "subaccount_id": subaccount_id,
             },
             request_options=request_options,
             omit=OMIT,
@@ -123,6 +127,7 @@ class AsyncFeesClient:
         qty: float,
         price: float,
         is_maker: typing.Optional[bool] = None,
+        subaccount_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FeeEstimateResponse:
         """
@@ -136,6 +141,7 @@ class AsyncFeesClient:
                 "qty": qty,
                 "price": price,
                 "is_maker": is_maker,
+                "subaccount_id": subaccount_id,
             },
             request_options=request_options,
         )
@@ -167,6 +173,7 @@ class AsyncFeesClient:
         self,
         *,
         river_ids: typing.Sequence[int],
+        subaccount_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FeeScheduleLookupResponse:
         """
@@ -180,6 +187,7 @@ class AsyncFeesClient:
             method="POST",
             json={
                 "river_ids": river_ids,
+                "subaccount_id": subaccount_id,
             },
             request_options=request_options,
             omit=OMIT,
