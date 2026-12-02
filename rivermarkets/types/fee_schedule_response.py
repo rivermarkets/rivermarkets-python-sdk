@@ -3,6 +3,7 @@
 from ..core.pydantic_utilities import UniversalBaseModel
 from .fee_model import FeeModel
 from .fee_rule_response import FeeRuleResponse
+from .rebate_params import RebateParams
 import pydantic
 import typing
 
@@ -13,6 +14,7 @@ class FeeScheduleResponse(UniversalBaseModel):
     model: FeeModel
     maker: FeeRuleResponse
     taker: FeeRuleResponse
+    rebate: RebateParams
     schedule_version: str = pydantic.Field()
     """
     Stable fingerprint of the normalized schedule.

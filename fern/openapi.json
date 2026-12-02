@@ -742,6 +742,25 @@
               "title": "Is Maker"
             },
             "description": "Whether the order is a maker order"
+          },
+          {
+            "name": "subaccount_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Subaccount ID",
+              "title": "Subaccount Id"
+            },
+            "description": "Subaccount ID"
           }
         ],
         "responses": {
@@ -5882,6 +5901,19 @@
             "minItems": 1,
             "title": "River Ids",
             "description": "River IDs whose exchange fee schedules should be returned."
+          },
+          "subaccount_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subaccount Id",
+            "description": "Subaccount ID."
           }
         },
         "type": "object",
@@ -5933,6 +5965,9 @@
           "taker": {
             "$ref": "#/components/schemas/FeeRuleResponse"
           },
+          "rebate": {
+            "$ref": "#/components/schemas/RebateParams"
+          },
           "schedule_version": {
             "type": "string",
             "title": "Schedule Version",
@@ -5946,6 +5981,7 @@
           "model",
           "maker",
           "taker",
+          "rebate",
           "schedule_version"
         ],
         "title": "FeeScheduleResponse"
@@ -9738,6 +9774,24 @@
         ],
         "title": "RateLimitResponse",
         "description": "The caller's org API rate limit. API-key requests are counted per org\n(across keys and IPs) against limit_per_minute; browser sessions are not\nsubject to it."
+      },
+      "RebateParams": {
+        "properties": {
+          "maker_rebate_pct": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Maker Rebate Pct",
+            "default": "0"
+          },
+          "taker_rebate_pct": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Taker Rebate Pct",
+            "default": "0"
+          }
+        },
+        "type": "object",
+        "title": "RebateParams"
       },
       "ResolveCombosRequest": {
         "properties": {
