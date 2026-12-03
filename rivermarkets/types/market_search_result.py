@@ -4,6 +4,7 @@ from ..core.pydantic_utilities import UniversalBaseModel
 import typing
 import pydantic
 from .instrument_status import InstrumentStatus
+from .instrument_type import InstrumentType
 import typing_extensions
 from ..core.serialization import FieldMetadata
 
@@ -52,9 +53,9 @@ class MarketSearchResult(UniversalBaseModel):
     event_ticker: typing.Optional[str] = None
     event_title: typing.Optional[str] = None
     event_subtitle: typing.Optional[str] = None
-    is_combo: typing.Optional[bool] = pydantic.Field(default=None)
+    instrument_type: InstrumentType = pydantic.Field()
     """
-    True for parlays.
+    ``straight`` for a single market, ``combo-N`` for a combo that pays if at most N legs lose.
     """
 
     flip: typing.Optional[bool] = pydantic.Field(default=None)

@@ -46,6 +46,7 @@ from .iceberg_order_params import IcebergOrderParams
 from .iceberg_order_response import IcebergOrderResponse
 from .include_combos import IncludeCombos
 from .instrument_status import InstrumentStatus
+from .instrument_type import InstrumentType
 from .maintenance_status import MaintenanceStatus
 from .maker_quote_list_response import MakerQuoteListResponse
 from .maker_quote_response import MakerQuoteResponse
@@ -170,6 +171,7 @@ __all__ = [
     "IcebergOrderResponse",
     "IncludeCombos",
     "InstrumentStatus",
+    "InstrumentType",
     "MaintenanceStatus",
     "MakerQuoteListResponse",
     "MakerQuoteResponse",

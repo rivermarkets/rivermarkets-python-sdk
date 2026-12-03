@@ -3359,7 +3359,7 @@
           "rfqs"
         ],
         "summary": "Create Maker Quote",
-        "description": "Quote an RFQ from the /v1/ws/rfqs stream as a maker. The RFQ's exchange comes from\nthe stream's store; the request is the same on every exchange.",
+        "description": "Quote an RFQ from the /v1/ws/rfqs stream as a maker. The RFQ's exchange comes from\nthe stream's store. Kalshi and Polymarket US take a two-sided quote on the whole RFQ.\nCrypto.com takes one side or both, with a size and an optional lifetime, from a\nmarket-maker subaccount only; its quote is firm, there is no confirm step.",
         "operationId": "create_maker_quote_v1_rfqs__river_rfq_id__quotes_post",
         "parameters": [
           {
@@ -3512,7 +3512,7 @@
           "rfqs"
         ],
         "summary": "Confirm Maker Quote",
-        "description": "Confirm an accepted quote.",
+        "description": "Confirm an accepted quote. Crypto.com has no confirm step: a quote there is firm and a\ndeal fills it at once.",
         "operationId": "confirm_maker_quote_v1_rfqs_quotes__river_order_id__confirm_post",
         "parameters": [
           {
@@ -5493,18 +5493,59 @@
             "description": "Non-custodial subaccount quoting the RFQ"
           },
           "bid": {
-            "type": "number",
-            "exclusiveMaximum": 1.0,
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMaximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Bid",
-            "description": "YES-space bid: our price to buy YES"
+            "description": "YES-space bid: our price to buy YES. Kalshi and Polymarket US need both bid and ask; Crypto.com takes either one or both."
           },
           "ask": {
-            "type": "number",
-            "exclusiveMaximum": 1.0,
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMaximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Ask",
             "description": "YES-space ask: our price to sell YES (venue no_bid = 1 - ask)"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty",
+            "description": "Crypto.com only: contracts quoted, the same on each side. Defaults to the RFQ's size and is required when the RFQ carries none; it must reach the RFQ's min_qty. Other exchanges answer the RFQ whole."
+          },
+          "valid_for_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 30.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid For S",
+            "description": "Crypto.com only: seconds after which the exchange ends the quote. Without it the quote lives until the RFQ ends."
           },
           "auto_confirm": {
             "type": "boolean",
@@ -5521,9 +5562,7 @@
         },
         "type": "object",
         "required": [
-          "subaccount_id",
-          "bid",
-          "ask"
+          "subaccount_id"
         ],
         "title": "CreateMakerQuoteRequest"
       },
@@ -6967,7 +7006,7 @@
           "only"
         ],
         "title": "IncludeCombos",
-        "description": "How ``/v1/markets/search`` treats combos (``is_combo``: Kalshi parlays, Polymarket US ``caoc-`` / ``crossd-``).\n\n- EXCLUDE (default): drop combos \u2014 standard markets/browse behaviour.\n- INCLUDE: return combos alongside standard markets.\n- ONLY: return combos exclusively (the Combos browse tab / parlay search)."
+        "description": "How ``/v1/markets/search`` treats combos (``instrument_type`` other than ``straight``).\n\n- EXCLUDE (default): drop combos \u2014 standard markets/browse behaviour.\n- INCLUDE: return combos alongside standard markets.\n- ONLY: return combos exclusively (the Combos browse tab / parlay search)."
       },
       "InstrumentStatus": {
         "type": "string",
@@ -6978,6 +7017,16 @@
         ],
         "title": "InstrumentStatus",
         "description": "Instrument status derived in instruments table from exchange-specific fields.\n\nKalshi: maps from kalshi_markets.status\n    - 'active' -> ACTIVE\n    - everything else (closed, determined, finalized, settled, amended, inactive, initialized) -> CLOSED\n\nPolymarket: maps from polymarket_markets.closed and polymarket_markets.active booleans\n    - closed=true -> CLOSED\n    - active=true (and not closed) -> ACTIVE\n    - else (active=false, closed=false) -> INACTIVE"
+      },
+      "InstrumentType": {
+        "type": "string",
+        "enum": [
+          "straight",
+          "combo-0",
+          "combo-1"
+        ],
+        "title": "InstrumentType",
+        "description": "``straight`` is a single market; ``combo-N`` is a combo that pays if at most N legs lose."
       },
       "MaintenanceStatus": {
         "properties": {
@@ -7058,14 +7107,28 @@
             "description": "pending | open | accepted | confirmed"
           },
           "bid": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Bid",
-            "description": "YES-space price to buy YES"
+            "description": "YES-space price to buy YES; null on an ask-only quote"
           },
           "ask": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Ask",
-            "description": "YES-space price to sell YES"
+            "description": "YES-space price to sell YES; null on a bid-only quote"
           },
           "qty": {
             "type": "number",
@@ -7111,8 +7174,6 @@
           "river_id",
           "exchange",
           "status",
-          "bid",
-          "ask",
           "qty",
           "auto_confirm",
           "created_at"
@@ -7467,11 +7528,9 @@
             ],
             "title": "Event Subtitle"
           },
-          "is_combo": {
-            "type": "boolean",
-            "title": "Is Combo",
-            "description": "True for parlays.",
-            "default": false
+          "instrument_type": {
+            "$ref": "#/components/schemas/InstrumentType",
+            "description": "``straight`` for a single market, ``combo-N`` for a combo that pays if at most N legs lose."
           },
           "flip": {
             "anyOf": [
@@ -7576,7 +7635,8 @@
           "minimum_order_size",
           "neg_risk",
           "name",
-          "status"
+          "status",
+          "instrument_type"
         ],
         "title": "MarketSearchResult",
         "description": "Schema for a single market search result."
