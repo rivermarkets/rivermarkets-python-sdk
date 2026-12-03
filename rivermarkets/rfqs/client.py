@@ -180,15 +180,19 @@ class RfqsClient:
         river_rfq_id: str,
         *,
         subaccount_id: str,
-        bid: float,
-        ask: float,
+        bid: typing.Optional[float] = OMIT,
+        ask: typing.Optional[float] = OMIT,
+        qty: typing.Optional[float] = OMIT,
+        valid_for_s: typing.Optional[float] = OMIT,
         auto_confirm: typing.Optional[bool] = OMIT,
         rest_remainder: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateMakerQuoteResponse:
         """
         Quote an RFQ from the /v1/ws/rfqs stream as a maker. The RFQ's exchange comes from
-        the stream's store; the request is the same on every exchange.
+        the stream's store. Kalshi and Polymarket US take a two-sided quote on the whole RFQ.
+        Crypto.com takes one side or both, with a size and an optional lifetime, from a
+        market-maker subaccount only; its quote is firm, there is no confirm step.
 
         Parameters
         ----------
@@ -197,11 +201,17 @@ class RfqsClient:
         subaccount_id : str
             Non-custodial subaccount quoting the RFQ
 
-        bid : float
-            YES-space bid: our price to buy YES
+        bid : typing.Optional[float]
+            YES-space bid: our price to buy YES. Kalshi and Polymarket US need both bid and ask; Crypto.com takes either one or both.
 
-        ask : float
+        ask : typing.Optional[float]
             YES-space ask: our price to sell YES (venue no_bid = 1 - ask)
+
+        qty : typing.Optional[float]
+            Crypto.com only: contracts quoted, the same on each side. Defaults to the RFQ's size and is required when the RFQ carries none; it must reach the RFQ's min_qty. Other exchanges answer the RFQ whole.
+
+        valid_for_s : typing.Optional[float]
+            Crypto.com only: seconds after which the exchange ends the quote. Without it the quote lives until the RFQ ends.
 
         auto_confirm : typing.Optional[bool]
             Confirm automatically the moment the taker accepts, instead of waiting for the confirm call
@@ -225,8 +235,6 @@ class RfqsClient:
         client.rfqs.create_maker_quote(
             river_rfq_id="river_rfq_id",
             subaccount_id="subaccount_id",
-            bid=1.1,
-            ask=1.1,
         )
         """
         _response = self._client_wrapper.httpx_client.request(
@@ -236,6 +244,8 @@ class RfqsClient:
                 "subaccount_id": subaccount_id,
                 "bid": bid,
                 "ask": ask,
+                "qty": qty,
+                "valid_for_s": valid_for_s,
                 "auto_confirm": auto_confirm,
                 "rest_remainder": rest_remainder,
             },
@@ -273,7 +283,8 @@ class RfqsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Optional[typing.Any]:
         """
-        Confirm an accepted quote.
+        Confirm an accepted quote. Crypto.com has no confirm step: a quote there is firm and a
+        deal fills it at once.
 
         Parameters
         ----------
@@ -870,15 +881,19 @@ class AsyncRfqsClient:
         river_rfq_id: str,
         *,
         subaccount_id: str,
-        bid: float,
-        ask: float,
+        bid: typing.Optional[float] = OMIT,
+        ask: typing.Optional[float] = OMIT,
+        qty: typing.Optional[float] = OMIT,
+        valid_for_s: typing.Optional[float] = OMIT,
         auto_confirm: typing.Optional[bool] = OMIT,
         rest_remainder: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CreateMakerQuoteResponse:
         """
         Quote an RFQ from the /v1/ws/rfqs stream as a maker. The RFQ's exchange comes from
-        the stream's store; the request is the same on every exchange.
+        the stream's store. Kalshi and Polymarket US take a two-sided quote on the whole RFQ.
+        Crypto.com takes one side or both, with a size and an optional lifetime, from a
+        market-maker subaccount only; its quote is firm, there is no confirm step.
 
         Parameters
         ----------
@@ -887,11 +902,17 @@ class AsyncRfqsClient:
         subaccount_id : str
             Non-custodial subaccount quoting the RFQ
 
-        bid : float
-            YES-space bid: our price to buy YES
+        bid : typing.Optional[float]
+            YES-space bid: our price to buy YES. Kalshi and Polymarket US need both bid and ask; Crypto.com takes either one or both.
 
-        ask : float
+        ask : typing.Optional[float]
             YES-space ask: our price to sell YES (venue no_bid = 1 - ask)
+
+        qty : typing.Optional[float]
+            Crypto.com only: contracts quoted, the same on each side. Defaults to the RFQ's size and is required when the RFQ carries none; it must reach the RFQ's min_qty. Other exchanges answer the RFQ whole.
+
+        valid_for_s : typing.Optional[float]
+            Crypto.com only: seconds after which the exchange ends the quote. Without it the quote lives until the RFQ ends.
 
         auto_confirm : typing.Optional[bool]
             Confirm automatically the moment the taker accepts, instead of waiting for the confirm call
@@ -920,8 +941,6 @@ class AsyncRfqsClient:
             await client.rfqs.create_maker_quote(
                 river_rfq_id="river_rfq_id",
                 subaccount_id="subaccount_id",
-                bid=1.1,
-                ask=1.1,
             )
 
 
@@ -934,6 +953,8 @@ class AsyncRfqsClient:
                 "subaccount_id": subaccount_id,
                 "bid": bid,
                 "ask": ask,
+                "qty": qty,
+                "valid_for_s": valid_for_s,
                 "auto_confirm": auto_confirm,
                 "rest_remainder": rest_remainder,
             },
@@ -971,7 +992,8 @@ class AsyncRfqsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Optional[typing.Any]:
         """
-        Confirm an accepted quote.
+        Confirm an accepted quote. Crypto.com has no confirm step: a quote there is firm and a
+        deal fills it at once.
 
         Parameters
         ----------

@@ -33,14 +33,14 @@ class MakerQuoteResponse(UniversalBaseModel):
     pending | open | accepted | confirmed
     """
 
-    bid: float = pydantic.Field()
+    bid: typing.Optional[float] = pydantic.Field(default=None)
     """
-    YES-space price to buy YES
+    YES-space price to buy YES; null on an ask-only quote
     """
 
-    ask: float = pydantic.Field()
+    ask: typing.Optional[float] = pydantic.Field(default=None)
     """
-    YES-space price to sell YES
+    YES-space price to sell YES; null on a bid-only quote
     """
 
     qty: float
