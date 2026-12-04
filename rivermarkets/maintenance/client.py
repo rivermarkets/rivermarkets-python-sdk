@@ -3,7 +3,7 @@
 from ..core.client_wrapper import SyncClientWrapper
 import typing
 from ..core.request_options import RequestOptions
-from ..types.maintenance_status import MaintenanceStatus
+from ..types.status import Status
 from ..core.pydantic_utilities import parse_obj_as
 from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
@@ -16,13 +16,13 @@ class MaintenanceClient:
 
     def get_status(
         self, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> MaintenanceStatus:
+    ) -> Status:
         """
-        Current platform maintenance state.
+        Current platform status.
 
-        Public, no authentication. While `unscheduled.active` or `scheduled.active`
-        is true, every other route answers `503` with `Retry-After`; this route stays
-        reachable throughout. Timestamps are ISO 8601 UTC strings.
+        Public, no authentication. When `maintenance.block` is true, every other
+        route answers `503` with `Retry-After` until operators end the maintenance;
+        this route stays reachable throughout.
 
         Parameters
         ----------
@@ -31,7 +31,7 @@ class MaintenanceClient:
 
         Returns
         -------
-        MaintenanceStatus
+        Status
             Successful Response
 
         Examples
@@ -49,9 +49,9 @@ class MaintenanceClient:
         try:
             if 200 <= _response.status_code < 300:
                 return typing.cast(
-                    MaintenanceStatus,
+                    Status,
                     parse_obj_as(
-                        type_=MaintenanceStatus,  # type: ignore
+                        type_=Status,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -67,13 +67,13 @@ class AsyncMaintenanceClient:
 
     async def get_status(
         self, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> MaintenanceStatus:
+    ) -> Status:
         """
-        Current platform maintenance state.
+        Current platform status.
 
-        Public, no authentication. While `unscheduled.active` or `scheduled.active`
-        is true, every other route answers `503` with `Retry-After`; this route stays
-        reachable throughout. Timestamps are ISO 8601 UTC strings.
+        Public, no authentication. When `maintenance.block` is true, every other
+        route answers `503` with `Retry-After` until operators end the maintenance;
+        this route stays reachable throughout.
 
         Parameters
         ----------
@@ -82,7 +82,7 @@ class AsyncMaintenanceClient:
 
         Returns
         -------
-        MaintenanceStatus
+        Status
             Successful Response
 
         Examples
@@ -108,9 +108,9 @@ class AsyncMaintenanceClient:
         try:
             if 200 <= _response.status_code < 300:
                 return typing.cast(
-                    MaintenanceStatus,
+                    Status,
                     parse_obj_as(
-                        type_=MaintenanceStatus,  # type: ignore
+                        type_=Status,  # type: ignore
                         object_=_response.json(),
                     ),
                 )

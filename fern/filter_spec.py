@@ -40,6 +40,8 @@ ALLOWED: set[tuple[str, str]] = {
     # fees
     ("/v1/fees/estimate", "get"),
     ("/v1/fees/schedules/lookup", "post"),
+    # billing
+    ("/v1/billing/river-fee-rate", "get"),
     # generic-assets
     ("/v1/generic-assets", "get"),
     ("/v1/generic-assets/lookup", "post"),

@@ -13,6 +13,28 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/v1/billing/river-fee-rate": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Get River Fee Rate",
+        "description": "The marginal River trading-fee rate your organization pays on its next fill this month.\n\nCombine with the exchange fee schedules from `POST /v1/fees/schedules/lookup` to compute\nfee-inclusive prices locally: River's fee per contract is `coefficient \u00d7 price` on a\n`volume_tiered_bps` plan, or `coefficient \u00d7 price \u00d7 (1 \u2212 price)` on a `price_shape_tiered`\nplan. Both fields are null when the organization has no billing plan. The coefficient\nreflects the tier reached by month-to-date volume, so refresh it periodically \u2014 volume\ntiers reset at the start of each UTC month. Open to every org member, not just\nadmins: it exposes only the derived rate, never fills or invoices.",
+        "operationId": "get_river_fee_rate_v1_billing_river_fee_rate_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiverFeeRateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/complex-orders": {
       "get": {
         "tags": [
@@ -1376,8 +1398,8 @@
         "tags": [
           "maintenance"
         ],
-        "summary": "Get Maintenance Status",
-        "description": "Current platform maintenance state.\n\nPublic, no authentication. While `unscheduled.active` or `scheduled.active`\nis true, every other route answers `503` with `Retry-After`; this route stays\nreachable throughout. Timestamps are ISO 8601 UTC strings.",
+        "summary": "Get Status",
+        "description": "Current platform status.\n\nPublic, no authentication. When `maintenance.block` is true, every other\nroute answers `503` with `Retry-After` until operators end the maintenance;\nthis route stays reachable throughout.",
         "operationId": "get_status_v1_maintenance_status_get",
         "responses": {
           "200": {
@@ -1385,7 +1407,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaintenanceStatus"
+                  "$ref": "#/components/schemas/Status"
                 }
               }
             }
@@ -1934,7 +1956,7 @@
           "markets"
         ],
         "summary": "Resolve Combos",
-        "description": "Resolve combo markets (Kalshi MVE, Polymarket US ``caoc-`` / ``crossd-``) into their constituent legs.\n\nLegs come back hydrated with the full market row when the leg is in the\nuniverse. River_ids that are not combos (or whose legs have not been\ningested yet) return an empty ``legs`` list.",
+        "description": "Resolve combo markets (Kalshi MVE, Polymarket US ``caoc-`` / ``crossd-``, Crypto.com ``EVENT_COMBO``) into their constituent legs.\n\nLegs come back hydrated with the full market row when the leg is in the\nuniverse. River_ids that are not combos (or whose legs have not been\ningested yet) return an empty ``legs`` list.",
         "operationId": "resolve_combos_v1_markets_resolve_combos_post",
         "requestBody": {
           "content": {
@@ -4642,6 +4664,25 @@
         "title": "AccountType",
         "description": "Type of trading subaccount."
       },
+      "Alert": {
+        "properties": {
+          "exchange": {
+            "type": "string",
+            "title": "Exchange",
+            "description": "KALSHI, POLYMARKET, NOVIG, POLYMARKET_US or CRYPTO_COM"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exchange",
+          "message"
+        ],
+        "title": "Alert"
+      },
       "BatchVolumeEntry": {
         "properties": {
           "river_id": {
@@ -7028,39 +7069,44 @@
         "title": "InstrumentType",
         "description": "``straight`` is a single market; ``combo-N`` is a combo that pays if at most N legs lose."
       },
-      "MaintenanceStatus": {
+      "Maintenance": {
         "properties": {
-          "unscheduled": {
-            "$ref": "#/components/schemas/UnscheduledState",
-            "description": "Unplanned downtime toggled by operators."
+          "expected_time": {
+            "type": "string",
+            "title": "Expected Time",
+            "description": "When the maintenance starts, or started if it is in progress."
           },
-          "scheduled": {
-            "$ref": "#/components/schemas/ScheduledState",
-            "description": "A planned maintenance window currently in progress."
-          },
-          "upcoming": {
+          "duration": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/UpcomingState"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The next planned window, if one is announced."
+            "title": "Duration",
+            "description": "Expected length in seconds, an estimate. Null when none was given."
           },
-          "notice": {
-            "$ref": "#/components/schemas/NoticeState",
-            "description": "An informational banner that does not block trading."
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Operator's explanation, shown to users."
+          },
+          "block": {
+            "type": "boolean",
+            "title": "Block",
+            "description": "Whether the API rejects requests while the maintenance is in progress."
           }
         },
         "type": "object",
         "required": [
-          "unscheduled",
-          "scheduled",
-          "notice"
+          "expected_time",
+          "duration",
+          "message",
+          "block"
         ],
-        "title": "MaintenanceStatus"
+        "title": "Maintenance"
       },
       "MakerQuoteListResponse": {
         "properties": {
@@ -7687,41 +7733,6 @@
         ],
         "title": "MarketSettlementsResponse",
         "description": "Batch settlement lookup response."
-      },
-      "NoticeState": {
-        "properties": {
-          "active": {
-            "type": "boolean",
-            "title": "Active"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "since": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Since"
-          }
-        },
-        "type": "object",
-        "required": [
-          "active"
-        ],
-        "title": "NoticeState"
       },
       "OrderBatchCancel": {
         "properties": {
@@ -10103,13 +10114,9 @@
         "title": "RfqResponse",
         "description": "An RFQ in one shape for both exchanges. Sizes are contracts (qty) or dollars\n(target_cost_dollars); legs are River market ids with the side each must resolve to, a\nsingle market being one YES leg. creator_user_id is only set on your own RFQs."
       },
-      "ScheduledState": {
+      "RiverFeeRateResponse": {
         "properties": {
-          "active": {
-            "type": "boolean",
-            "title": "Active"
-          },
-          "message": {
+          "model_type": {
             "anyOf": [
               {
                 "type": "string"
@@ -10118,9 +10125,10 @@
                 "type": "null"
               }
             ],
-            "title": "Message"
+            "title": "Model Type",
+            "description": "volume_tiered_bps | price_shape_tiered; None when the org has no plan"
           },
-          "ends_at": {
+          "coefficient": {
             "anyOf": [
               {
                 "type": "string"
@@ -10129,14 +10137,13 @@
                 "type": "null"
               }
             ],
-            "title": "Ends At"
+            "title": "Coefficient",
+            "description": "Decimal string. Fee per contract = coefficient \u00d7 price (volume_tiered_bps) or coefficient \u00d7 price \u00d7 (1 \u2212 price) (price_shape_tiered)."
           }
         },
         "type": "object",
-        "required": [
-          "active"
-        ],
-        "title": "ScheduledState"
+        "title": "RiverFeeRateResponse",
+        "description": "Marginal River trading-fee rate the caller's org pays on its next fill this month."
       },
       "SeriesCount": {
         "properties": {
@@ -10378,6 +10385,44 @@
         ],
         "title": "SortMode",
         "description": "``sort_by`` values for ``/v1/markets/search``, in flat and event mode alike."
+      },
+      "Status": {
+        "properties": {
+          "maintenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Maintenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The maintenance schedule, upcoming or in progress."
+          },
+          "alert": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Alert",
+            "description": "Per-exchange alerts."
+          },
+          "notice": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notice",
+            "description": "Informational banners that do not block trading."
+          }
+        },
+        "type": "object",
+        "required": [
+          "maintenance",
+          "alert",
+          "notice"
+        ],
+        "title": "Status"
       },
       "SubaccountCreate": {
         "properties": {
@@ -10797,64 +10842,6 @@
         "title": "TriggerOrder",
         "description": "The order that will be sent to the exchange when the conditional order's condition is met.\n\nFor TP/SL: the parent order fills \u2192 the conditional activates \u2192 this trigger order is placed.\nFor STOP/REVERSE_STOP: the stop_order_price is reached \u2192 this trigger order is placed."
       },
-      "UnscheduledState": {
-        "properties": {
-          "active": {
-            "type": "boolean",
-            "title": "Active"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "since": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Since"
-          }
-        },
-        "type": "object",
-        "required": [
-          "active"
-        ],
-        "title": "UnscheduledState"
-      },
-      "UpcomingState": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "starts_at": {
-            "type": "string",
-            "title": "Starts At"
-          },
-          "ends_at": {
-            "type": "string",
-            "title": "Ends At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "message",
-          "starts_at",
-          "ends_at"
-        ],
-        "title": "UpcomingState"
-      },
       "UserFillListResponse": {
         "properties": {
           "subaccount_to_fills": {
@@ -11249,6 +11236,10 @@
     {
       "name": "fees",
       "description": "Retrieve exchange fee schedules for local pre-trade calculations."
+    },
+    {
+      "name": "billing",
+      "description": "Your organization's River fee rate, for local pre-trade calculations."
     },
     {
       "name": "subaccounts",

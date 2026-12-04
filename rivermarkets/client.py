@@ -11,6 +11,7 @@ from .auth import RiverMarketsSigner
 from .fee_calculator import AsyncFeeCalculator, SyncFeeCalculator
 from .realtime import RealtimeClient
 from .core.client_wrapper import SyncClientWrapper
+from .billing.client import BillingClient
 from .complex_orders.client import ComplexOrdersClient
 from .exchange_ops.client import ExchangeOpsClient
 from .fair_values.client import FairValuesClient
@@ -31,6 +32,7 @@ from .subaccounts.client import SubaccountsClient
 from .tradeprints.client import TradeprintsClient
 from .watchlists.client import WatchlistsClient
 from .core.client_wrapper import AsyncClientWrapper
+from .billing.client import AsyncBillingClient
 from .complex_orders.client import AsyncComplexOrdersClient
 from .exchange_ops.client import AsyncExchangeOpsClient
 from .fair_values.client import AsyncFairValuesClient
@@ -125,6 +127,7 @@ class RiverMarkets:
             httpx_client=client,
             timeout=_defaulted_timeout,
         )
+        self.billing = BillingClient(client_wrapper=self._client_wrapper)
         self.complex_orders = ComplexOrdersClient(client_wrapper=self._client_wrapper)
         self.exchange_ops = ExchangeOpsClient(client_wrapper=self._client_wrapper)
         self.fair_values = FairValuesClient(client_wrapper=self._client_wrapper)
@@ -234,6 +237,7 @@ class AsyncRiverMarkets:
             private_key=private_key,
             base_url=ws_base_url,
         )
+        self.billing = AsyncBillingClient(client_wrapper=self._client_wrapper)
         self.complex_orders = AsyncComplexOrdersClient(client_wrapper=self._client_wrapper)
         self.exchange_ops = AsyncExchangeOpsClient(client_wrapper=self._client_wrapper)
         self.fair_values = AsyncFairValuesClient(client_wrapper=self._client_wrapper)
