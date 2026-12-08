@@ -55,12 +55,6 @@ class GenericAssetResponse(UniversalBaseModel):
     Underlying event start (e.g. first pitch), for calendar views
     """
 
-    status: typing.Optional[str] = None
-    match_type: typing.Optional[str] = pydantic.Field(default=None)
-    """
-    'manual' | 'auto_*' — auto-matched assets group by game in the UI
-    """
-
     river_ids: typing.List[int]
     inserted_at: str = pydantic.Field()
     """
