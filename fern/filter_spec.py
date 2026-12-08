@@ -46,6 +46,7 @@ ALLOWED: set[tuple[str, str]] = {
     ("/v1/generic-assets", "get"),
     ("/v1/generic-assets/lookup", "post"),
     ("/v1/generic-assets/by-id", "post"),
+    ("/v1/generic-assets/memberships", "post"),
     ("/v1/generic-assets/{generic_asset_id}", "get"),
     # maintenance
     ("/v1/maintenance/status", "get"),

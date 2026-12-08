@@ -997,7 +997,7 @@
           "generic-assets"
         ],
         "summary": "List Generic Assets",
-        "description": "List approved generic assets, one page of events.\n\nGroups assets by generic event, orders events by ``sort_by``, orders assets within an event\nwinner-first then by line, and hydrates members (or only river_ids). There is no unpaginated\nform: the whole catalog through the view runs for minutes.\n\nThe response is the same for every user, so a page without a search is cached for a minute.\nA window that is not on whole minutes (a rolling \"live now\") never repeats and is not cached.",
+        "description": "List live generic assets, one page of events.\n\nGroups assets by generic event, orders events by ``sort_by``, orders assets within an event\nwinner-first then by line, and hydrates members (or only river_ids). There is no unpaginated\nform: the whole catalog through the view runs for minutes.\n\nThe response is the same for every user, so a page without a search is cached for a minute.\nA window that is not on whole minutes (a rolling \"live now\") never repeats and is not cached.",
         "operationId": "list_generic_assets_v1_generic_assets_get",
         "parameters": [
           {
@@ -1075,18 +1075,6 @@
               "title": "Series"
             },
             "description": "Filter by series (league), e.g. NBA"
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "'approved' (default), 'expired', 'pending', 'rejected' or 'all'",
-              "default": "approved",
-              "title": "Status"
-            },
-            "description": "'approved' (default), 'expired', 'pending', 'rejected' or 'all'"
           },
           {
             "name": "event_id",
@@ -1263,7 +1251,7 @@
           "generic-assets"
         ],
         "summary": "Lookup Generic Assets",
-        "description": "Map river_ids to the generic asset each belongs to (approved assets only).\n\nRiver_ids with no approved generic asset are omitted from the response.",
+        "description": "Map river_ids to the generic asset each belongs to (live assets only).\n\nRiver_ids with no live generic asset are omitted from the response.",
         "operationId": "lookup_generic_assets_v1_generic_assets_lookup_post",
         "requestBody": {
           "content": {
@@ -1303,13 +1291,63 @@
         }
       }
     },
+    "/v1/generic-assets/memberships": {
+      "post": {
+        "tags": [
+          "generic-assets"
+        ],
+        "summary": "Get Generic Asset Memberships",
+        "description": "Map river_ids to the ids of every live generic asset they belong to.\n\nRiver_ids with no live generic asset are omitted from the response.",
+        "operationId": "get_generic_asset_memberships_v1_generic_assets_memberships_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericAssetLookupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response Get Generic Asset Memberships V1 Generic Assets Memberships Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/generic-assets/by-id": {
       "post": {
         "tags": [
           "generic-assets"
         ],
         "summary": "Get Generic Assets By Id",
-        "description": "Fetch generic assets by id (approved assets only), keyed by generic_asset_id, without members.\n\nIds with no approved generic asset are omitted from the response.",
+        "description": "Fetch generic assets by id (live assets only), keyed by generic_asset_id, without members.\n\nIds with no live generic asset are omitted from the response.",
         "operationId": "get_generic_assets_by_id_v1_generic_assets_by_id_post",
         "requestBody": {
           "content": {
@@ -1355,7 +1393,7 @@
           "generic-assets"
         ],
         "summary": "Get Generic Asset",
-        "description": "Fetch a single approved generic asset with its resolved member markets.",
+        "description": "Fetch a single live generic asset with its resolved member markets.",
         "operationId": "get_generic_asset_v1_generic_assets__generic_asset_id__get",
         "parameters": [
           {
@@ -6312,28 +6350,6 @@
             ],
             "title": "Start Datetime"
           },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          },
-          "match_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Match Type"
-          },
           "members": {
             "items": {
               "$ref": "#/components/schemas/MarketSearchResult"
@@ -6428,7 +6444,7 @@
           "river_ids"
         ],
         "title": "GenericAssetLookupRequest",
-        "description": "Request schema for resolving river_ids to the generic asset each belongs to."
+        "description": "Request schema for resolving river_ids to the generic assets they belong to."
       },
       "GenericAssetResponse": {
         "properties": {
@@ -6567,29 +6583,6 @@
             ],
             "title": "Start Datetime",
             "description": "Underlying event start (e.g. first pitch), for calendar views"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          },
-          "match_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Match Type",
-            "description": "'manual' | 'auto_*' \u2014 auto-matched assets group by game in the UI"
           },
           "river_ids": {
             "items": {
