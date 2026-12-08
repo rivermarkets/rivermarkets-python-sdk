@@ -31,7 +31,6 @@ class GenericAssetsClient:
         category: typing.Optional[typing.Sequence[str]] = None,
         subcategory: typing.Optional[str] = None,
         series: typing.Optional[str] = None,
-        status: typing.Optional[str] = None,
         event_id: typing.Optional[str] = None,
         start_after: typing.Optional[dt.datetime] = None,
         start_before: typing.Optional[dt.datetime] = None,
@@ -44,7 +43,7 @@ class GenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GenericAssetListResponse:
         """
-        List approved generic assets, one page of events.
+        List live generic assets, one page of events.
 
         Groups assets by generic event, orders events by ``sort_by``, orders assets within an event
         winner-first then by line, and hydrates members (or only river_ids). There is no unpaginated
@@ -66,9 +65,6 @@ class GenericAssetsClient:
 
         series : typing.Optional[str]
             Filter by series (league), e.g. NBA
-
-        status : typing.Optional[str]
-            'approved' (default), 'expired', 'pending', 'rejected' or 'all'
 
         event_id : typing.Optional[str]
             Only the assets of this generic event
@@ -120,7 +116,6 @@ class GenericAssetsClient:
                 "category": category,
                 "subcategory": subcategory,
                 "series": series,
-                "status": status,
                 "event_id": event_id,
                 "start_after": serialize_datetime(start_after)
                 if start_after is not None
@@ -168,9 +163,9 @@ class GenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, GenericAssetResponse]:
         """
-        Map river_ids to the generic asset each belongs to (approved assets only).
+        Map river_ids to the generic asset each belongs to (live assets only).
 
-        River_ids with no approved generic asset are omitted from the response.
+        River_ids with no live generic asset are omitted from the response.
 
         Parameters
         ----------
@@ -226,6 +221,71 @@ class GenericAssetsClient:
             raise ApiError(status_code=_response.status_code, body=_response.text)
         raise ApiError(status_code=_response.status_code, body=_response_json)
 
+    def get_generic_asset_memberships(
+        self,
+        *,
+        river_ids: typing.Sequence[int],
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.Dict[str, typing.List[str]]:
+        """
+        Map river_ids to the ids of every live generic asset they belong to.
+
+        River_ids with no live generic asset are omitted from the response.
+
+        Parameters
+        ----------
+        river_ids : typing.Sequence[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Dict[str, typing.List[str]]
+            Successful Response
+
+        Examples
+        --------
+        from rivermarkets import RiverMarkets
+
+        client = RiverMarkets()
+        client.generic_assets.get_generic_asset_memberships(
+            river_ids=[1],
+        )
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/generic-assets/memberships",
+            method="POST",
+            json={
+                "river_ids": river_ids,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                return typing.cast(
+                    typing.Dict[str, typing.List[str]],
+                    parse_obj_as(
+                        type_=typing.Dict[str, typing.List[str]],  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    )
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, body=_response.text)
+        raise ApiError(status_code=_response.status_code, body=_response_json)
+
     def get_generic_assets_by_id(
         self,
         *,
@@ -233,9 +293,9 @@ class GenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, GenericAssetResponse]:
         """
-        Fetch generic assets by id (approved assets only), keyed by generic_asset_id, without members.
+        Fetch generic assets by id (live assets only), keyed by generic_asset_id, without members.
 
-        Ids with no approved generic asset are omitted from the response.
+        Ids with no live generic asset are omitted from the response.
 
         Parameters
         ----------
@@ -298,7 +358,7 @@ class GenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GenericAssetDetailResponse:
         """
-        Fetch a single approved generic asset with its resolved member markets.
+        Fetch a single live generic asset with its resolved member markets.
 
         Parameters
         ----------
@@ -362,7 +422,6 @@ class AsyncGenericAssetsClient:
         category: typing.Optional[typing.Sequence[str]] = None,
         subcategory: typing.Optional[str] = None,
         series: typing.Optional[str] = None,
-        status: typing.Optional[str] = None,
         event_id: typing.Optional[str] = None,
         start_after: typing.Optional[dt.datetime] = None,
         start_before: typing.Optional[dt.datetime] = None,
@@ -375,7 +434,7 @@ class AsyncGenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GenericAssetListResponse:
         """
-        List approved generic assets, one page of events.
+        List live generic assets, one page of events.
 
         Groups assets by generic event, orders events by ``sort_by``, orders assets within an event
         winner-first then by line, and hydrates members (or only river_ids). There is no unpaginated
@@ -397,9 +456,6 @@ class AsyncGenericAssetsClient:
 
         series : typing.Optional[str]
             Filter by series (league), e.g. NBA
-
-        status : typing.Optional[str]
-            'approved' (default), 'expired', 'pending', 'rejected' or 'all'
 
         event_id : typing.Optional[str]
             Only the assets of this generic event
@@ -459,7 +515,6 @@ class AsyncGenericAssetsClient:
                 "category": category,
                 "subcategory": subcategory,
                 "series": series,
-                "status": status,
                 "event_id": event_id,
                 "start_after": serialize_datetime(start_after)
                 if start_after is not None
@@ -507,9 +562,9 @@ class AsyncGenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, GenericAssetResponse]:
         """
-        Map river_ids to the generic asset each belongs to (approved assets only).
+        Map river_ids to the generic asset each belongs to (live assets only).
 
-        River_ids with no approved generic asset are omitted from the response.
+        River_ids with no live generic asset are omitted from the response.
 
         Parameters
         ----------
@@ -573,6 +628,79 @@ class AsyncGenericAssetsClient:
             raise ApiError(status_code=_response.status_code, body=_response.text)
         raise ApiError(status_code=_response.status_code, body=_response_json)
 
+    async def get_generic_asset_memberships(
+        self,
+        *,
+        river_ids: typing.Sequence[int],
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.Dict[str, typing.List[str]]:
+        """
+        Map river_ids to the ids of every live generic asset they belong to.
+
+        River_ids with no live generic asset are omitted from the response.
+
+        Parameters
+        ----------
+        river_ids : typing.Sequence[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.Dict[str, typing.List[str]]
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from rivermarkets import AsyncRiverMarkets
+
+        client = AsyncRiverMarkets()
+
+
+        async def main() -> None:
+            await client.generic_assets.get_generic_asset_memberships(
+                river_ids=[1],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/generic-assets/memberships",
+            method="POST",
+            json={
+                "river_ids": river_ids,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                return typing.cast(
+                    typing.Dict[str, typing.List[str]],
+                    parse_obj_as(
+                        type_=typing.Dict[str, typing.List[str]],  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    )
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, body=_response.text)
+        raise ApiError(status_code=_response.status_code, body=_response_json)
+
     async def get_generic_assets_by_id(
         self,
         *,
@@ -580,9 +708,9 @@ class AsyncGenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Dict[str, GenericAssetResponse]:
         """
-        Fetch generic assets by id (approved assets only), keyed by generic_asset_id, without members.
+        Fetch generic assets by id (live assets only), keyed by generic_asset_id, without members.
 
-        Ids with no approved generic asset are omitted from the response.
+        Ids with no live generic asset are omitted from the response.
 
         Parameters
         ----------
@@ -653,7 +781,7 @@ class AsyncGenericAssetsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GenericAssetDetailResponse:
         """
-        Fetch a single approved generic asset with its resolved member markets.
+        Fetch a single live generic asset with its resolved member markets.
 
         Parameters
         ----------

@@ -37,6 +37,7 @@ from .fee_schedule_response import FeeScheduleResponse
 from .fill_response import FillResponse
 from .generic_asset_detail_response import GenericAssetDetailResponse
 from .generic_asset_list_response import GenericAssetListResponse
+from .generic_asset_lookup_request import GenericAssetLookupRequest
 from .generic_asset_response import GenericAssetResponse
 from .generic_entity import GenericEntity
 from .generic_event_participant import GenericEventParticipant
@@ -161,6 +162,7 @@ __all__ = [
     "FillResponse",
     "GenericAssetDetailResponse",
     "GenericAssetListResponse",
+    "GenericAssetLookupRequest",
     "GenericAssetResponse",
     "GenericEntity",
     "GenericEventParticipant",
