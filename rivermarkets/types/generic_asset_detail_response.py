@@ -14,22 +14,22 @@ class GenericAssetDetailResponse(UniversalBaseModel):
 
     asset_type: typing.Optional[str] = pydantic.Field(default=None)
     """
-    moneyline | spread | threshold | distance | btts
+    moneyline | future | spread | threshold | distance | btts
     """
 
     period: typing.Optional[str] = pydantic.Field(default=None)
     """
-    NULL = full game; h1, q1, f5_innings, inning_1, ...
+    NULL = full game; otherwise one of: h1, h2, q1, q2, q3, q4, p1, p2, p3, inning_1, inning_2, inning_3, inning_4, inning_5, inning_6, inning_7, inning_8, inning_9, f3_innings, f5_innings, f7_innings, set_1, set_2, set_3, regulation
     """
 
     metric: typing.Optional[str] = pydantic.Field(default=None)
     """
-    runs | points for thresholds
+    The counted stat for thresholds, one of: strikeouts, runs, points, touchdowns, goals, rounds, rounds_started, rebounds, assists, threes, steals, blocks, points_rebounds_assists, points_rebounds, points_assists, rebounds_assists, steals_blocks, double_double, triple_double, passing_yards, passing_touchdowns, passing_attempts, passing_completions, interceptions_thrown, rushing_yards, rushing_attempts, receiving_yards, receptions, rushing_receiving_yards, passing_rushing_yards, longest_reception, longest_rush, shots_on_goal, saves
     """
 
     entity_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals
+    The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals, the player for player props
     """
 
     side: typing.Optional[str] = pydantic.Field(default=None)
