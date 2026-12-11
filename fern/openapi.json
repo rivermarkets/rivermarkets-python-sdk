@@ -1291,56 +1291,6 @@
         }
       }
     },
-    "/v1/generic-assets/memberships": {
-      "post": {
-        "tags": [
-          "generic-assets"
-        ],
-        "summary": "Get Generic Asset Memberships",
-        "description": "Map river_ids to the ids of every live generic asset they belong to.\n\nRiver_ids with no live generic asset are omitted from the response.",
-        "operationId": "get_generic_asset_memberships_v1_generic_assets_memberships_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenericAssetLookupRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "items": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "type": "array"
-                  },
-                  "type": "object",
-                  "title": "Response Get Generic Asset Memberships V1 Generic Assets Memberships Post"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/generic-assets/by-id": {
       "post": {
         "tags": [
@@ -3705,7 +3655,7 @@
           "rfqs"
         ],
         "summary": "Cancel Rfq",
-        "description": "Withdraw your RFQ before accepting a quote. Open quotes on it die with it. Crypto.com has\nno cancel for a requester: River stops serving the RFQ's quotes and refuses accepts on it,\nand the exchange ends it 30 seconds after it was posted.",
+        "description": "Withdraw your RFQ before accepting a quote. Open quotes on it die with it. Crypto.com has\nno cancel for a requester: River stops serving the RFQ's quotes and refuses accepts on it,\nand the exchange ends it 30 seconds after it was posted. An RFQ that already ended is left as\nit is, and one with a quote accept still in progress is refused with 409.",
         "operationId": "cancel_rfq_v1_rfqs__river_rfq_id__delete",
         "parameters": [
           {
@@ -6224,7 +6174,7 @@
               }
             ],
             "title": "Asset Type",
-            "description": "moneyline | spread | threshold | distance | btts"
+            "description": "moneyline | future | spread | threshold | distance | btts"
           },
           "period": {
             "anyOf": [
@@ -6236,7 +6186,7 @@
               }
             ],
             "title": "Period",
-            "description": "NULL = full game; h1, q1, f5_innings, inning_1, ..."
+            "description": "NULL = full game; otherwise one of: h1, h2, q1, q2, q3, q4, p1, p2, p3, inning_1, inning_2, inning_3, inning_4, inning_5, inning_6, inning_7, inning_8, inning_9, f3_innings, f5_innings, f7_innings, set_1, set_2, set_3, regulation"
           },
           "metric": {
             "anyOf": [
@@ -6248,7 +6198,7 @@
               }
             ],
             "title": "Metric",
-            "description": "runs | points for thresholds"
+            "description": "The counted stat for thresholds, one of: strikeouts, runs, points, touchdowns, goals, rounds, rounds_started, rebounds, assists, threes, steals, blocks, points_rebounds_assists, points_rebounds, points_assists, rebounds_assists, steals_blocks, double_double, triple_double, passing_yards, passing_touchdowns, passing_attempts, passing_completions, interceptions_thrown, rushing_yards, rushing_attempts, receiving_yards, receptions, rushing_receiving_yards, passing_rushing_yards, longest_reception, longest_rush, shots_on_goal, saves"
           },
           "entity_id": {
             "anyOf": [
@@ -6260,7 +6210,7 @@
               }
             ],
             "title": "Entity Id",
-            "description": "The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals"
+            "description": "The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals, the player for player props"
           },
           "side": {
             "anyOf": [
@@ -6458,7 +6408,7 @@
               }
             ],
             "title": "Asset Type",
-            "description": "moneyline | spread | threshold | distance | btts"
+            "description": "moneyline | future | spread | threshold | distance | btts"
           },
           "period": {
             "anyOf": [
@@ -6470,7 +6420,7 @@
               }
             ],
             "title": "Period",
-            "description": "NULL = full game; h1, q1, f5_innings, inning_1, ..."
+            "description": "NULL = full game; otherwise one of: h1, h2, q1, q2, q3, q4, p1, p2, p3, inning_1, inning_2, inning_3, inning_4, inning_5, inning_6, inning_7, inning_8, inning_9, f3_innings, f5_innings, f7_innings, set_1, set_2, set_3, regulation"
           },
           "metric": {
             "anyOf": [
@@ -6482,7 +6432,7 @@
               }
             ],
             "title": "Metric",
-            "description": "runs | points for thresholds"
+            "description": "The counted stat for thresholds, one of: strikeouts, runs, points, touchdowns, goals, rounds, rounds_started, rebounds, assists, threes, steals, blocks, points_rebounds_assists, points_rebounds, points_assists, rebounds_assists, steals_blocks, double_double, triple_double, passing_yards, passing_touchdowns, passing_attempts, passing_completions, interceptions_thrown, rushing_yards, rushing_attempts, receiving_yards, receptions, rushing_receiving_yards, passing_rushing_yards, longest_reception, longest_rush, shots_on_goal, saves"
           },
           "entity_id": {
             "anyOf": [
@@ -6494,7 +6444,7 @@
               }
             ],
             "title": "Entity Id",
-            "description": "The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals"
+            "description": "The entity the YES is about: the first participant for a two-outcome moneyline or a spread, the leg's own side where a tie is listed as its own contract, the team for team totals, the player for player props"
           },
           "side": {
             "anyOf": [
@@ -9937,17 +9887,10 @@
       "RfqResponse": {
         "properties": {
           "river_rfq_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "uuid",
             "title": "River Rfq Id",
-            "description": "River's id for the RFQ; absent on an RFQ that was not posted through River"
+            "description": "River's id for the RFQ"
           },
           "exchange_rfq_id": {
             "type": "string",
@@ -9955,33 +9898,18 @@
             "description": "The exchange's own id for the same RFQ"
           },
           "exchange": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Exchange",
             "description": "kalshi, polymarket_us or crypto_com"
           },
           "river_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
             "title": "River Id",
-            "description": "The RFQ's market; absent when it is not in the catalogue"
+            "description": "The RFQ's market"
           },
           "status": {
-            "type": "string",
-            "title": "Status",
-            "description": "open, closed, cancelled or expired on Polymarket US; open or expired on Crypto.com; Kalshi's own statuses"
+            "$ref": "#/components/schemas/RfqStatus",
+            "description": "open, closed (traded or ended on the exchange), cancelled or expired"
           },
           "qty": {
             "anyOf": [
@@ -10004,84 +9932,16 @@
                 "type": "null"
               }
             ],
-            "title": "Target Cost Dollars"
-          },
-          "creator_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Creator Id"
-          },
-          "creator_user_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Creator User Id"
-          },
-          "rest_remainder": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rest Remainder"
+            "title": "Target Cost Dollars",
+            "description": "Size in dollars"
           },
           "created_ts": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Created Ts"
           },
           "updated_ts": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Updated Ts"
-          },
-          "cancellation_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cancellation Reason"
-          },
-          "cancelled_ts": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cancelled Ts"
           },
           "legs": {
             "anyOf": [
@@ -10101,11 +9961,26 @@
         },
         "type": "object",
         "required": [
+          "river_rfq_id",
           "exchange_rfq_id",
-          "status"
+          "exchange",
+          "river_id",
+          "status",
+          "created_ts",
+          "updated_ts"
         ],
         "title": "RfqResponse",
-        "description": "An RFQ in one shape for both exchanges. Sizes are contracts (qty) or dollars\n(target_cost_dollars); legs are River market ids with the side each must resolve to, a\nsingle market being one YES leg. creator_user_id is only set on your own RFQs."
+        "description": "An RFQ you posted through River, in one shape for every exchange."
+      },
+      "RfqStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "cancelled",
+          "expired"
+        ],
+        "title": "RfqStatus"
       },
       "RiverFeeRateResponse": {
         "properties": {
