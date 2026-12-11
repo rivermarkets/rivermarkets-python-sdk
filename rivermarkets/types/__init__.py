@@ -37,7 +37,6 @@ from .fee_schedule_response import FeeScheduleResponse
 from .fill_response import FillResponse
 from .generic_asset_detail_response import GenericAssetDetailResponse
 from .generic_asset_list_response import GenericAssetListResponse
-from .generic_asset_lookup_request import GenericAssetLookupRequest
 from .generic_asset_response import GenericAssetResponse
 from .generic_entity import GenericEntity
 from .generic_event_participant import GenericEventParticipant
@@ -93,6 +92,7 @@ from .resolve_combos_response import ResolveCombosResponse
 from .resolve_combos_result import ResolveCombosResult
 from .rfq_leg import RfqLeg
 from .rfq_response import RfqResponse
+from .rfq_status import RfqStatus
 from .river_fee_rate_response import RiverFeeRateResponse
 from .series_count import SeriesCount
 from .shard_transfer_response import ShardTransferResponse
@@ -162,7 +162,6 @@ __all__ = [
     "FillResponse",
     "GenericAssetDetailResponse",
     "GenericAssetListResponse",
-    "GenericAssetLookupRequest",
     "GenericAssetResponse",
     "GenericEntity",
     "GenericEventParticipant",
@@ -218,6 +217,7 @@ __all__ = [
     "ResolveCombosResult",
     "RfqLeg",
     "RfqResponse",
+    "RfqStatus",
     "RiverFeeRateResponse",
     "SeriesCount",
     "ShardTransferResponse",

@@ -466,7 +466,8 @@ class RfqsClient:
         """
         Withdraw your RFQ before accepting a quote. Open quotes on it die with it. Crypto.com has
         no cancel for a requester: River stops serving the RFQ's quotes and refuses accepts on it,
-        and the exchange ends it 30 seconds after it was posted.
+        and the exchange ends it 30 seconds after it was posted. An RFQ that already ended is left as
+        it is, and one with a quote accept still in progress is refused with 409.
 
         Parameters
         ----------
@@ -1199,7 +1200,8 @@ class AsyncRfqsClient:
         """
         Withdraw your RFQ before accepting a quote. Open quotes on it die with it. Crypto.com has
         no cancel for a requester: River stops serving the RFQ's quotes and refuses accepts on it,
-        and the exchange ends it 30 seconds after it was posted.
+        and the exchange ends it 30 seconds after it was posted. An RFQ that already ended is left as
+        it is, and one with a quote accept still in progress is refused with 409.
 
         Parameters
         ----------
