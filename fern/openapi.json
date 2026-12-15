@@ -1245,6 +1245,192 @@
         }
       }
     },
+    "/v1/generic-assets/events": {
+      "get": {
+        "tags": [
+          "generic-assets"
+        ],
+        "summary": "List Generic Events",
+        "description": "List the generic events that have live assets, one row per event.\n\nAn event comes with its asset count, and with the asset itself when it has exactly one; the\nassets of a larger event are read with ``GET /v1/generic-assets?event_id=``. An asset that\nsettles on no event is a row of its own.\n\nThe response is the same for every user and carries no prices, so it is cached for five\nminutes, unless the window is not on whole minutes.",
+        "operationId": "list_generic_events_v1_generic_assets_events_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by category. Repeat to filter to multiple categories.",
+              "title": "Category"
+            },
+            "description": "Filter by category. Repeat to filter to multiple categories."
+          },
+          {
+            "name": "subcategory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by subcategory",
+              "title": "Subcategory"
+            },
+            "description": "Filter by subcategory"
+          },
+          {
+            "name": "series",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by series (league), e.g. NBA",
+              "title": "Series"
+            },
+            "description": "Filter by series (league), e.g. NBA"
+          },
+          {
+            "name": "start_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Event start at or after (UTC)",
+              "title": "Start After"
+            },
+            "description": "Event start at or after (UTC)"
+          },
+          {
+            "name": "start_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Event start before (UTC)",
+              "title": "Start Before"
+            },
+            "description": "Event start before (UTC)"
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "start-time (default), ending-soon, volume, trending",
+              "title": "Sort By"
+            },
+            "description": "start-time (default), ending-soon, volume, trending"
+          },
+          {
+            "name": "include_market_summary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also return each event's exchanges, 24h volume and image, read from its member markets",
+              "default": false,
+              "title": "Include Market Summary"
+            },
+            "description": "Also return each event's exchanges, 24h volume and image, read from its member markets"
+          },
+          {
+            "name": "event_limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "description": "Page size",
+              "default": 50,
+              "title": "Event Limit"
+            },
+            "description": "Page size"
+          },
+          {
+            "name": "event_offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Event offset",
+              "default": 0,
+              "title": "Event Offset"
+            },
+            "description": "Event offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericEventListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/generic-assets/lookup": {
       "post": {
         "tags": [
@@ -3043,7 +3229,7 @@
           "parlays"
         ],
         "summary": "Build Parlay",
-        "description": "Turn 2 or more legs, each a River market id with the side it must resolve to, into a\ntradable combo market and return its river_id for POST /v1/rfqs. Polymarket US creates\n(or fetches) the combo instrument under your credentials, up to 15 legs. Kalshi\nmaterializes the parlay in its cross-category collection. Crypto.com names the combo when\nasked for quotes on its legs, so a first build of a leg set sends a quote request under your\ncredentials and ignores its quotes. Either way the combo pays out only if every leg\nresolves to its side.\n\n422 when the exchange refuses a leg (a market it does not allow in a combo, or one that\nhas already been decided); on Kalshi the response names the rejected markets.",
+        "description": "Turn 2 or more legs, each a River market id with the side it must resolve to, into a\ntradable combo market and return its river_id for POST /v1/rfqs. Polymarket US creates\n(or fetches) the combo instrument under your credentials, up to 15 legs. Kalshi\nmaterializes the parlay in its cross-category collection. Crypto.com names the combo when\nasked for quotes on its legs, so a first build of a leg set sends a quote request under\nRiver's account and ignores its quotes. The combo pays out only if every leg resolves to its\nside, unless `allowed_leg_misses` is 1 (Kalshi only, 3 to 8 legs), where one leg may lose.\n\n422 when the exchange refuses a leg (a market it does not allow in a combo, or one that\nhas already been decided); on Kalshi the response names the rejected markets.",
         "operationId": "build_parlay_v1_parlays_build_post",
         "requestBody": {
           "content": {
@@ -4762,6 +4948,14 @@
             "minItems": 2,
             "title": "Legs",
             "description": "Legs to combine, all on the chosen exchange"
+          },
+          "allowed_leg_misses": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Allowed Leg Misses",
+            "description": "Legs that may lose while the combo still pays",
+            "default": 0
           }
         },
         "type": "object",
@@ -6643,6 +6837,45 @@
         "title": "GenericEntity",
         "description": "Whatever an asset or event is about: a team, or a player in an individual sport."
       },
+      "GenericEventListResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/GenericEventSummary"
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "Events in the requested order"
+          },
+          "total_events": {
+            "type": "integer",
+            "title": "Total Events",
+            "description": "Total events matching the filters"
+          },
+          "subcategories": {
+            "items": {
+              "$ref": "#/components/schemas/GenericSubcategoryCount"
+            },
+            "type": "array",
+            "title": "Subcategories",
+            "description": "Event counts per subcategory within the requested categories, ignoring the subcategory, series and start window filters"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories",
+            "description": "Categories with matching assets, ignoring the category, subcategory and start window filters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events",
+          "total_events"
+        ],
+        "title": "GenericEventListResponse"
+      },
       "GenericEventParticipant": {
         "properties": {
           "entity": {
@@ -6724,6 +6957,111 @@
         ],
         "title": "GenericEventResponse",
         "description": "The generic event (normalization.events) an auto-matched asset settles on."
+      },
+      "GenericEventSummary": {
+        "properties": {
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenericEventResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The generic event; NULL for an asset that settles on none"
+          },
+          "asset_count": {
+            "type": "integer",
+            "title": "Asset Count",
+            "description": "Live generic assets on the event"
+          },
+          "asset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenericAssetResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The asset, with its river_ids, when the event has exactly one"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category",
+            "description": "Category of the event's assets"
+          },
+          "subcategory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategory",
+            "description": "Subcategory of the event's assets"
+          },
+          "resolves_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolves At",
+            "description": "Earliest resolution among the event's assets (UTC)"
+          },
+          "exchanges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exchanges",
+            "description": "Exchanges the event's markets trade on; with include_market_summary"
+          },
+          "volume_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume 24H",
+            "description": "Summed 24h volume of the event's markets; with include_market_summary"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image",
+            "description": "Image of one of the event's markets; with include_market_summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_count"
+        ],
+        "title": "GenericEventSummary",
+        "description": "One generic event with its live asset count; an asset that settles on no event stands alone."
       },
       "GenericSubcategoryCount": {
         "properties": {
