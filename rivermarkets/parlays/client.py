@@ -27,6 +27,7 @@ class ParlaysClient:
         subaccount_id: str,
         exchange: str,
         legs: typing.Sequence[BuildLeg],
+        allowed_leg_misses: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> BuildParlayResponse:
         """
@@ -34,9 +35,9 @@ class ParlaysClient:
         tradable combo market and return its river_id for POST /v1/rfqs. Polymarket US creates
         (or fetches) the combo instrument under your credentials, up to 15 legs. Kalshi
         materializes the parlay in its cross-category collection. Crypto.com names the combo when
-        asked for quotes on its legs, so a first build of a leg set sends a quote request under your
-        credentials and ignores its quotes. Either way the combo pays out only if every leg
-        resolves to its side.
+        asked for quotes on its legs, so a first build of a leg set sends a quote request under
+        River's account and ignores its quotes. The combo pays out only if every leg resolves to its
+        side, unless `allowed_leg_misses` is 1 (Kalshi only, 3 to 8 legs), where one leg may lose.
 
         422 when the exchange refuses a leg (a market it does not allow in a combo, or one that
         has already been decided); on Kalshi the response names the rejected markets.
@@ -51,6 +52,9 @@ class ParlaysClient:
 
         legs : typing.Sequence[BuildLeg]
             Legs to combine, all on the chosen exchange
+
+        allowed_leg_misses : typing.Optional[int]
+            Legs that may lose while the combo still pays
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -87,6 +91,7 @@ class ParlaysClient:
                     annotation=typing.Sequence[BuildLeg],
                     direction="write",
                 ),
+                "allowed_leg_misses": allowed_leg_misses,
             },
             request_options=request_options,
             omit=OMIT,
@@ -126,6 +131,7 @@ class AsyncParlaysClient:
         subaccount_id: str,
         exchange: str,
         legs: typing.Sequence[BuildLeg],
+        allowed_leg_misses: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> BuildParlayResponse:
         """
@@ -133,9 +139,9 @@ class AsyncParlaysClient:
         tradable combo market and return its river_id for POST /v1/rfqs. Polymarket US creates
         (or fetches) the combo instrument under your credentials, up to 15 legs. Kalshi
         materializes the parlay in its cross-category collection. Crypto.com names the combo when
-        asked for quotes on its legs, so a first build of a leg set sends a quote request under your
-        credentials and ignores its quotes. Either way the combo pays out only if every leg
-        resolves to its side.
+        asked for quotes on its legs, so a first build of a leg set sends a quote request under
+        River's account and ignores its quotes. The combo pays out only if every leg resolves to its
+        side, unless `allowed_leg_misses` is 1 (Kalshi only, 3 to 8 legs), where one leg may lose.
 
         422 when the exchange refuses a leg (a market it does not allow in a combo, or one that
         has already been decided); on Kalshi the response names the rejected markets.
@@ -150,6 +156,9 @@ class AsyncParlaysClient:
 
         legs : typing.Sequence[BuildLeg]
             Legs to combine, all on the chosen exchange
+
+        allowed_leg_misses : typing.Optional[int]
+            Legs that may lose while the combo still pays
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -194,6 +203,7 @@ class AsyncParlaysClient:
                     annotation=typing.Sequence[BuildLeg],
                     direction="write",
                 ),
+                "allowed_leg_misses": allowed_leg_misses,
             },
             request_options=request_options,
             omit=OMIT,

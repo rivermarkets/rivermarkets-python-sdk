@@ -11,6 +11,7 @@ from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.http_validation_error import HttpValidationError
 from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
+from ..types.generic_event_list_response import GenericEventListResponse
 from ..types.generic_asset_response import GenericAssetResponse
 from ..types.generic_asset_detail_response import GenericAssetDetailResponse
 from ..core.jsonable_encoder import jsonable_encoder
@@ -138,6 +139,118 @@ class GenericAssetsClient:
                     GenericAssetListResponse,
                     parse_obj_as(
                         type_=GenericAssetListResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    )
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, body=_response.text)
+        raise ApiError(status_code=_response.status_code, body=_response_json)
+
+    def list_generic_events(
+        self,
+        *,
+        category: typing.Optional[typing.Sequence[str]] = None,
+        subcategory: typing.Optional[str] = None,
+        series: typing.Optional[str] = None,
+        start_after: typing.Optional[dt.datetime] = None,
+        start_before: typing.Optional[dt.datetime] = None,
+        sort_by: typing.Optional[str] = None,
+        include_market_summary: typing.Optional[bool] = None,
+        event_limit: typing.Optional[int] = None,
+        event_offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GenericEventListResponse:
+        """
+        List the generic events that have live assets, one row per event.
+
+        An event comes with its asset count, and with the asset itself when it has exactly one; the
+        assets of a larger event are read with ``GET /v1/generic-assets?event_id=``. An asset that
+        settles on no event is a row of its own.
+
+        The response is the same for every user and carries no prices, so it is cached for five
+        minutes, unless the window is not on whole minutes.
+
+        Parameters
+        ----------
+        category : typing.Optional[typing.Sequence[str]]
+            Filter by category. Repeat to filter to multiple categories.
+
+        subcategory : typing.Optional[str]
+            Filter by subcategory
+
+        series : typing.Optional[str]
+            Filter by series (league), e.g. NBA
+
+        start_after : typing.Optional[dt.datetime]
+            Event start at or after (UTC)
+
+        start_before : typing.Optional[dt.datetime]
+            Event start before (UTC)
+
+        sort_by : typing.Optional[str]
+            start-time (default), ending-soon, volume, trending
+
+        include_market_summary : typing.Optional[bool]
+            Also return each event's exchanges, 24h volume and image, read from its member markets
+
+        event_limit : typing.Optional[int]
+            Page size
+
+        event_offset : typing.Optional[int]
+            Event offset
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GenericEventListResponse
+            Successful Response
+
+        Examples
+        --------
+        from rivermarkets import RiverMarkets
+
+        client = RiverMarkets()
+        client.generic_assets.list_generic_events()
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v1/generic-assets/events",
+            method="GET",
+            params={
+                "category": category,
+                "subcategory": subcategory,
+                "series": series,
+                "start_after": serialize_datetime(start_after)
+                if start_after is not None
+                else None,
+                "start_before": serialize_datetime(start_before)
+                if start_before is not None
+                else None,
+                "sort_by": sort_by,
+                "include_market_summary": include_market_summary,
+                "event_limit": event_limit,
+                "event_offset": event_offset,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                return typing.cast(
+                    GenericEventListResponse,
+                    parse_obj_as(
+                        type_=GenericEventListResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -472,6 +585,126 @@ class AsyncGenericAssetsClient:
                     GenericAssetListResponse,
                     parse_obj_as(
                         type_=GenericAssetListResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    )
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, body=_response.text)
+        raise ApiError(status_code=_response.status_code, body=_response_json)
+
+    async def list_generic_events(
+        self,
+        *,
+        category: typing.Optional[typing.Sequence[str]] = None,
+        subcategory: typing.Optional[str] = None,
+        series: typing.Optional[str] = None,
+        start_after: typing.Optional[dt.datetime] = None,
+        start_before: typing.Optional[dt.datetime] = None,
+        sort_by: typing.Optional[str] = None,
+        include_market_summary: typing.Optional[bool] = None,
+        event_limit: typing.Optional[int] = None,
+        event_offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GenericEventListResponse:
+        """
+        List the generic events that have live assets, one row per event.
+
+        An event comes with its asset count, and with the asset itself when it has exactly one; the
+        assets of a larger event are read with ``GET /v1/generic-assets?event_id=``. An asset that
+        settles on no event is a row of its own.
+
+        The response is the same for every user and carries no prices, so it is cached for five
+        minutes, unless the window is not on whole minutes.
+
+        Parameters
+        ----------
+        category : typing.Optional[typing.Sequence[str]]
+            Filter by category. Repeat to filter to multiple categories.
+
+        subcategory : typing.Optional[str]
+            Filter by subcategory
+
+        series : typing.Optional[str]
+            Filter by series (league), e.g. NBA
+
+        start_after : typing.Optional[dt.datetime]
+            Event start at or after (UTC)
+
+        start_before : typing.Optional[dt.datetime]
+            Event start before (UTC)
+
+        sort_by : typing.Optional[str]
+            start-time (default), ending-soon, volume, trending
+
+        include_market_summary : typing.Optional[bool]
+            Also return each event's exchanges, 24h volume and image, read from its member markets
+
+        event_limit : typing.Optional[int]
+            Page size
+
+        event_offset : typing.Optional[int]
+            Event offset
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GenericEventListResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from rivermarkets import AsyncRiverMarkets
+
+        client = AsyncRiverMarkets()
+
+
+        async def main() -> None:
+            await client.generic_assets.list_generic_events()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v1/generic-assets/events",
+            method="GET",
+            params={
+                "category": category,
+                "subcategory": subcategory,
+                "series": series,
+                "start_after": serialize_datetime(start_after)
+                if start_after is not None
+                else None,
+                "start_before": serialize_datetime(start_before)
+                if start_before is not None
+                else None,
+                "sort_by": sort_by,
+                "include_market_summary": include_market_summary,
+                "event_limit": event_limit,
+                "event_offset": event_offset,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                return typing.cast(
+                    GenericEventListResponse,
+                    parse_obj_as(
+                        type_=GenericEventListResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
