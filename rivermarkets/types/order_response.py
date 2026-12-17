@@ -15,6 +15,11 @@ class OrderResponse(UniversalBaseModel):
     Unique order identifier
     """
 
+    client_order_id: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The id you set on create, or the one River generated for the exchange. Null until the order is submitted when you set none; an edit replaces it.
+    """
+
     order_type: str = pydantic.Field()
     """
     Order type: LIMIT or MARKET

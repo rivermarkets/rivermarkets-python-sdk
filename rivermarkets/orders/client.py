@@ -45,6 +45,7 @@ class OrdersClient:
         parent_smart_taker_order_id: typing.Optional[str] = None,
         parent_generic_order_id: typing.Optional[str] = None,
         buy_flag: typing.Optional[bool] = None,
+        client_order_id: typing.Optional[str] = None,
         order_type: typing.Optional[str] = None,
         exchange: typing.Optional[str] = None,
         created_after: typing.Optional[dt.datetime] = None,
@@ -105,6 +106,9 @@ class OrdersClient:
         buy_flag : typing.Optional[bool]
             Filter by direction: true=buys, false=sells
 
+        client_order_id : typing.Optional[str]
+            Filter to the order carrying this client_order_id (exact match). An id is unique per subaccount, and an edit replaces it, so an edited order is no longer found under its first id.
+
         order_type : typing.Optional[str]
             Filter by order type: LIMIT, MARKET, RFQ_TAKER or RFQ_MAKER.
 
@@ -157,6 +161,7 @@ class OrdersClient:
                 "parent_smart_taker_order_id": parent_smart_taker_order_id,
                 "parent_generic_order_id": parent_generic_order_id,
                 "buy_flag": buy_flag,
+                "client_order_id": client_order_id,
                 "order_type": order_type,
                 "exchange": exchange,
                 "created_after": serialize_datetime(created_after)
@@ -875,6 +880,7 @@ class AsyncOrdersClient:
         parent_smart_taker_order_id: typing.Optional[str] = None,
         parent_generic_order_id: typing.Optional[str] = None,
         buy_flag: typing.Optional[bool] = None,
+        client_order_id: typing.Optional[str] = None,
         order_type: typing.Optional[str] = None,
         exchange: typing.Optional[str] = None,
         created_after: typing.Optional[dt.datetime] = None,
@@ -934,6 +940,9 @@ class AsyncOrdersClient:
 
         buy_flag : typing.Optional[bool]
             Filter by direction: true=buys, false=sells
+
+        client_order_id : typing.Optional[str]
+            Filter to the order carrying this client_order_id (exact match). An id is unique per subaccount, and an edit replaces it, so an edited order is no longer found under its first id.
 
         order_type : typing.Optional[str]
             Filter by order type: LIMIT, MARKET, RFQ_TAKER or RFQ_MAKER.
@@ -995,6 +1004,7 @@ class AsyncOrdersClient:
                 "parent_smart_taker_order_id": parent_smart_taker_order_id,
                 "parent_generic_order_id": parent_generic_order_id,
                 "buy_flag": buy_flag,
+                "client_order_id": client_order_id,
                 "order_type": order_type,
                 "exchange": exchange,
                 "created_after": serialize_datetime(created_after)

@@ -17,7 +17,7 @@ class OrderEditResponse(UniversalBaseModel):
 
     status: str = pydantic.Field()
     """
-    Always PENDING_AMEND. Final status (RESTING on success, REJECTED on failure) is delivered via the orders WS.
+    Always PENDING_AMEND. The order returns to RESTING once the exchange answers, with the new price and quantity on success and the original ones if the edit is refused, or reaches a terminal status if the exchange ended the order meanwhile. The change is delivered via the orders WS.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(
